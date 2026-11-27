@@ -638,6 +638,130 @@
     color: var(--llc-teal-dark);
   }
 
+  /* ---- ヒーロー：パソコン幅での拡大・縮小（Windows と Mac で見え方をそろえる。3製品ページと同じ仕組み） ----
+     ・以前はヒーローの高さだけが「画面の高さ」に合わせて変わり、中の文字・ボタン・図は固定の大きさだった。
+       そのため画面の背が低いパソコン（Mac のノート、表示を 125% などに拡大した Windows）ではボタンが下のカードに重なり、
+       背の高い画面では上下の余白が空きすぎて、パソコンごとに見え方が違っていた。
+     ・ヒーローの中身の大きさを、共通の物差し --llc-u（等倍のとき 1px）の何倍かで指定し直す。
+       物差しは「画面の横幅 ÷ 1440」と「ヒーローの高さ ÷ 基準の高さ」の小さい方で決まるため、
+       画面が小さいほど一枚の絵を縮めるように同じ比率で小さくなる。
+       上限は 1（これまでの大きさ）、下限は 0.75（文字が小さくなりすぎないため）。
+     ・基準の高さ 760px は、ヒーローの中身（文字・図・下の3項目カード）が等倍のときに上下へ余白を持って収まる高さ
+       （実測で、中身がちょうど収まる高さは約 680px。上下の余白を広げるため約 80px を足した）。
+     ・下限まで縮めても入りきらない小さな画面では、ヒーローを中身の高さまで伸ばし、重なりを起こさない
+       （高さを固定値から「最低の高さ」に変更。タブレット幅の指定と同じ考え方）。
+     ・タブレット・スマホ（1023px 以下）はこれまでどおりにするため、1024px 以上だけに適用する */
+  @media (min-width: 1024px) {
+    body #llc-root .llc-hero {
+      --llc-u: clamp(
+        0.75px,
+        min(var(--llc-vw) / 1440, var(--llc-hero-h) / 760),
+        1px
+      );
+      height: auto;
+      min-height: var(--llc-hero-h);
+    }
+    /* 中身の横幅は縮めない（従来どおり 1160px）。縮めると、左端が下の3項目カード・ページ内ナビより内側に寄ってそろわなくなるため。
+       右の図は、下の .llc-hero__visual の指定で文字と同じ比率に縮め、右端に寄せる */
+    body #llc-root .llc-hero__inner {
+      padding: calc(var(--llc-u) * 40) 0 calc(var(--llc-u) * 24);
+    }
+    body #llc-root .llc-hero__grid {
+      gap: calc(var(--llc-u) * 48);
+    }
+    /* 左側：ロゴ・ラベル・見出し・説明文・ボタン（数値は上の通常指定と同じ値を物差しの倍数にしたもの） */
+    body #llc-root .llc-hero__brand {
+      gap: calc(var(--llc-u) * 12);
+      margin-bottom: calc(var(--llc-u) * 22);
+    }
+    body #llc-root .llc-hero__brand img {
+      width: calc(var(--llc-u) * 44);
+      height: calc(var(--llc-u) * 44);
+      flex-basis: calc(var(--llc-u) * 44);
+    }
+    body #llc-root .llc-hero__brand-name {
+      font-size: calc(var(--llc-u) * 20);
+    }
+    body #llc-root .llc-hero__brand-name span {
+      font-size: calc(var(--llc-u) * 11.5);
+    }
+    body #llc-root .llc-hero__chips {
+      gap: calc(var(--llc-u) * 8);
+      margin-bottom: calc(var(--llc-u) * 20);
+    }
+    body #llc-root .llc-hero__chips li {
+      padding: calc(var(--llc-u) * 6) calc(var(--llc-u) * 14);
+      font-size: calc(var(--llc-u) * 12.5);
+    }
+    body #llc-root .llc-hero__title,
+    body #llc-root h1.llc-hero__title.c-pageTitle {
+      font-size: calc(var(--llc-u) * 17);
+      margin: 0 0 calc(var(--llc-u) * 14);
+    }
+    body #llc-root .llc-hero__title .llc-hero__title-sub {
+      margin-top: calc(var(--llc-u) * 10);
+      font-size: calc(var(--llc-u) * 46);
+    }
+    body #llc-root .llc-hero__lead {
+      max-width: calc(var(--llc-u) * 540);
+      margin-bottom: calc(var(--llc-u) * 28);
+      font-size: calc(var(--llc-u) * 15.5);
+    }
+    /* ボタンはヒーロー内のものだけ縮める（ページ下部のボタンは変えない） */
+    body #llc-root .llc-hero .llc-actions {
+      gap: calc(var(--llc-u) * 12);
+    }
+    body #llc-root .llc-hero .llc-button {
+      gap: calc(var(--llc-u) * 8);
+      min-height: calc(var(--llc-u) * 54);
+      padding: calc(var(--llc-u) * 12) calc(var(--llc-u) * 30);
+      font-size: calc(var(--llc-u) * 16);
+    }
+    /* 右側：キューブの図と、周りに浮かぶラベル */
+    /* 右の図も文字と同じ比率で縮め、列の右端に寄せる（左端は文字、右端は図で、下のカードと端がそろう）。
+       等倍のときは列の幅いっぱい（約 570px）で従来どおり */
+    body #llc-root .llc-hero__visual {
+      justify-self: end;
+      width: calc(var(--llc-u) * 570);
+      max-width: 100%;
+      padding: calc(var(--llc-u) * 8) 0 calc(var(--llc-u) * 8)
+        calc(var(--llc-u) * 8);
+    }
+    body #llc-root .llc-hero__float {
+      gap: calc(var(--llc-u) * 7);
+      padding: calc(var(--llc-u) * 8) calc(var(--llc-u) * 16);
+      font-size: calc(var(--llc-u) * 13);
+    }
+    body #llc-root .llc-hero__float .llc-icon {
+      width: calc(var(--llc-u) * 17);
+      height: calc(var(--llc-u) * 17);
+    }
+    body #llc-root .llc-hero__float--1 {
+      top: calc(var(--llc-u) * -8);
+      left: calc(var(--llc-u) * -14);
+    }
+    body #llc-root .llc-hero__float--2 {
+      right: calc(var(--llc-u) * -12);
+    }
+    body #llc-root .llc-hero__float--3 {
+      bottom: calc(var(--llc-u) * -10);
+    }
+    /* 下の3項目カード（カードの横幅は下のページ内ナビにそろえたままにし、中の余白と文字だけ縮める） */
+    body #llc-root .llc-hero__stats {
+      padding-bottom: calc(var(--llc-u) * 40);
+    }
+    body #llc-root .llc-hero__stat {
+      padding: calc(var(--llc-u) * 22) calc(var(--llc-u) * 12);
+    }
+    body #llc-root .llc-hero__stat-label {
+      margin-bottom: calc(var(--llc-u) * 4);
+      font-size: calc(var(--llc-u) * 12);
+    }
+    body #llc-root .llc-hero__stat-value {
+      font-size: calc(var(--llc-u) * 26);
+    }
+  }
+
   /* ---- ページ内ナビ（3製品ページと同じカード型。項目は4つ） ---- */
   body #llc-root .llc-quicknav__panel {
     display: grid;
@@ -1098,10 +1222,16 @@
       var root = document.getElementById("llc-root");
       var header = document.getElementById("header");
       var headerH = 73;
+      /* パンくず（SWELL の #breadcrumb）は上部メニューとヒーローの間に表示されるため、その高さも画面高さから引く。
+         引かないとヒーロー下部の数字カードがパンくずの高さ（約42px）ぶん画面の下にはみ出す。
+         パンくずを非表示にしているときは高さ 0 になる */
+      var crumb = document.getElementById("breadcrumb");
+      var crumbH = 0;
       var fold;
       if (!header) header = document.querySelector(".l-header");
       if (header) headerH = header.offsetHeight;
-      fold = window.innerHeight - headerH;
+      if (crumb) crumbH = crumb.offsetHeight;
+      fold = window.innerHeight - headerH - crumbH;
       if (fold < 360) fold = 360;
       if (!root) return;
       root.style.setProperty("--llc-header-h", headerH + "px");
@@ -2066,16 +2196,20 @@
         if (header) return adminH + header.offsetHeight + extra;
         return adminH + 72;
       }
-      /* ヒーローを「画面高さ − ヘッダー高さ」に合わせる（STORAGE / PORT と同じ） */
+      /* ヒーローを「画面高さ − ヘッダー高さ − パンくず高さ」に合わせる（STORAGE / PORT と同じ）。
+         パンくずの高さを引く理由は、#llc-root 直後のスクリプトと同じ */
       function updateFirstFold() {
         var header = headerEl();
         var headerH = 0;
+        var crumb = document.getElementById("breadcrumb");
+        var crumbH = 0;
         var fold;
         var vw;
         var hh;
         var headerVar;
         if (header) headerH = header.offsetHeight;
-        fold = window.innerHeight - headerH;
+        if (crumb) crumbH = crumb.offsetHeight;
+        fold = window.innerHeight - headerH - crumbH;
         if (fold < 360) fold = 360;
         vw = document.documentElement.clientWidth + "px";
         hh = Math.round(fold) + "px";

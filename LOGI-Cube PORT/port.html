@@ -566,6 +566,141 @@
     color: var(--lpt-muted);
   }
 
+  /* ---- ヒーロー：パソコン幅での拡大・縮小（Windows と Mac で見え方をそろえる。EXPRESS と同じ仕組み） ----
+     ・以前はヒーローの高さだけが「画面の高さ」に合わせて変わり、中の文字・ボタン・画像は固定の大きさだった。
+       そのため画面の背が低いパソコン（Mac のノート、表示を 125% などに拡大した Windows）ではボタンが下の帯に重なり、
+       背の高い画面では上下の余白が空きすぎて、パソコンごとに見え方が違っていた。
+     ・ヒーローの中身の大きさを、共通の物差し --lpt-u（等倍のとき 1px）の何倍かで指定し直す。
+       物差しは「画面の横幅 ÷ 1440」と「ヒーローの高さ ÷ 基準の高さ」の小さい方で決まるため、
+       画面が小さいほど一枚の絵を縮めるように同じ比率で小さくなる。
+       上限は 1（これまでの大きさ）、下限は 0.75（文字が小さくなりすぎないため）。
+     ・基準の高さ 720px は、ヒーローの中身（文字・画像・下の3項目帯）が等倍のときに上下へ余白を持って収まる高さ
+       （実測で、中身がちょうど収まる高さは約 635px。上下の余白を広げるため約 80px を足した）。
+     ・下限まで縮めても入りきらない小さな画面では、ヒーローを中身の高さまで伸ばし、重なりを起こさない
+       （高さを固定値から「最低の高さ」に変更。タブレット幅の指定と同じ考え方）。
+     ・タブレット・スマホ（1023px 以下）はこれまでどおりにするため、1024px 以上だけに適用する */
+  @media (min-width: 1024px) {
+    body #lpt-root .lpt-hero {
+      --lpt-u: clamp(
+        0.75px,
+        min(var(--lpt-vw) / 1440, var(--lpt-hero-h) / 720),
+        1px
+      );
+      height: auto;
+      min-height: var(--lpt-hero-h);
+    }
+    /* 中身の横幅は縮めない（従来どおり 1160px）。縮めると、左端が下の3項目帯・ページ内ナビより内側に寄ってそろわなくなるため。
+       右の画像は、下の .lpt-hero__visual の指定で文字と同じ比率に縮め、右端に寄せる */
+    body #lpt-root .lpt-hero__inner {
+      padding: calc(var(--lpt-u) * 40) 0 calc(var(--lpt-u) * 24);
+    }
+    body #lpt-root .lpt-hero__grid {
+      gap: calc(var(--lpt-u) * 48);
+    }
+    /* 左側：ロゴ・ラベル・見出し・説明文・ボタン（数値は上の通常指定と同じ値を物差しの倍数にしたもの） */
+    body #lpt-root .lpt-hero__brand {
+      gap: calc(var(--lpt-u) * 12);
+      margin-bottom: calc(var(--lpt-u) * 22);
+    }
+    body #lpt-root .lpt-hero__brand img {
+      width: calc(var(--lpt-u) * 44);
+      height: calc(var(--lpt-u) * 44);
+      flex-basis: calc(var(--lpt-u) * 44);
+    }
+    body #lpt-root .lpt-hero__brand-name {
+      font-size: calc(var(--lpt-u) * 20);
+    }
+    body #lpt-root .lpt-hero__brand-name span {
+      font-size: calc(var(--lpt-u) * 11.5);
+    }
+    body #lpt-root .lpt-hero__chips {
+      gap: calc(var(--lpt-u) * 8);
+      margin-bottom: calc(var(--lpt-u) * 20);
+    }
+    body #lpt-root .lpt-hero__chips li {
+      padding: calc(var(--lpt-u) * 6) calc(var(--lpt-u) * 14);
+      font-size: calc(var(--lpt-u) * 12.5);
+    }
+    body #lpt-root .lpt-hero__title,
+    body #lpt-root h1.lpt-hero__title.c-pageTitle {
+      font-size: calc(var(--lpt-u) * 17);
+      margin: 0 0 calc(var(--lpt-u) * 14);
+    }
+    body #lpt-root .lpt-hero__title .lpt-hero__title-sub {
+      margin-top: calc(var(--lpt-u) * 10);
+      font-size: calc(var(--lpt-u) * 46);
+    }
+    body #lpt-root .lpt-hero__lead {
+      max-width: calc(var(--lpt-u) * 540);
+      margin-bottom: calc(var(--lpt-u) * 28);
+      font-size: calc(var(--lpt-u) * 15.5);
+    }
+    /* ボタンはヒーロー内のものだけ縮める（ページ下部のボタンは変えない） */
+    body #lpt-root .lpt-hero .lpt-actions {
+      gap: calc(var(--lpt-u) * 12);
+    }
+    body #lpt-root .lpt-hero .lpt-button {
+      gap: calc(var(--lpt-u) * 8);
+      min-height: calc(var(--lpt-u) * 54);
+      padding: calc(var(--lpt-u) * 12) calc(var(--lpt-u) * 30);
+      font-size: calc(var(--lpt-u) * 16);
+    }
+    /* 右側：画面画像と、周りに浮かぶラベル */
+    /* 右の画像も文字と同じ比率で縮め、列の右端に寄せる（左端は文字、右端は画像で、下の帯と端がそろう）。
+       等倍のときは列の幅いっぱい（約 570px）で従来どおり */
+    body #lpt-root .lpt-hero__visual {
+      justify-self: end;
+      width: calc(var(--lpt-u) * 570);
+      max-width: 100%;
+      padding: calc(var(--lpt-u) * 8) 0 calc(var(--lpt-u) * 8)
+        calc(var(--lpt-u) * 8);
+    }
+    body #lpt-root .lpt-hero .lpt-browser__bar {
+      gap: calc(var(--lpt-u) * 6);
+      height: calc(var(--lpt-u) * 34);
+      padding: 0 calc(var(--lpt-u) * 14);
+    }
+    body #lpt-root .lpt-hero .lpt-browser__bar span {
+      width: calc(var(--lpt-u) * 10);
+      height: calc(var(--lpt-u) * 10);
+    }
+    body #lpt-root .lpt-hero__float {
+      gap: calc(var(--lpt-u) * 7);
+      padding: calc(var(--lpt-u) * 8) calc(var(--lpt-u) * 16);
+      font-size: calc(var(--lpt-u) * 13);
+    }
+    body #lpt-root .lpt-hero__float .lpt-icon {
+      width: calc(var(--lpt-u) * 17);
+      height: calc(var(--lpt-u) * 17);
+    }
+    body #lpt-root .lpt-hero__float--1 {
+      top: calc(var(--lpt-u) * -8);
+      left: calc(var(--lpt-u) * -14);
+    }
+    body #lpt-root .lpt-hero__float--2 {
+      right: calc(var(--lpt-u) * -12);
+    }
+    body #lpt-root .lpt-hero__float--3 {
+      bottom: calc(var(--lpt-u) * -10);
+    }
+    /* 下の3項目帯 */
+    body #lpt-root .lpt-hero__stat {
+      padding: calc(var(--lpt-u) * 20) calc(var(--lpt-u) * 12);
+    }
+    body #lpt-root .lpt-hero__stat-label {
+      font-size: calc(var(--lpt-u) * 12);
+    }
+    body #lpt-root .lpt-hero__stat-value {
+      font-size: calc(var(--lpt-u) * 24);
+    }
+    body #lpt-root .lpt-hero__stat-value em {
+      font-size: calc(var(--lpt-u) * 30);
+    }
+    body #lpt-root .lpt-hero__stat-value small {
+      font-size: calc(var(--lpt-u) * 13);
+    }
+  }
+
   /* ---- ページ内ナビ（EXPRESS と同じカード型） ---- */
   body #lpt-root nav.lpt-quicknav {
     margin: 0 auto;
@@ -1570,10 +1705,16 @@
       var root = document.getElementById("lpt-root");
       var header = document.getElementById("header");
       var headerH = 73;
+      /* パンくず（SWELL の #breadcrumb）は上部メニューとヒーローの間に表示されるため、その高さも画面高さから引く。
+         引かないとヒーロー下部の3項目帯がパンくずの高さ（約42px）ぶん画面の下にはみ出す。
+         パンくずを非表示にしているときは高さ 0 になる */
+      var crumb = document.getElementById("breadcrumb");
+      var crumbH = 0;
       var fold;
       if (!header) header = document.querySelector(".l-header");
       if (header) headerH = header.offsetHeight;
-      fold = window.innerHeight - headerH;
+      if (crumb) crumbH = crumb.offsetHeight;
+      fold = window.innerHeight - headerH - crumbH;
       if (fold < 360) fold = 360;
       if (!root) return;
       root.style.setProperty("--lpt-header-h", headerH + "px");
@@ -3043,16 +3184,20 @@
         if (header) return adminH + header.offsetHeight + extra;
         return adminH + 72;
       }
-      /* ヒーローを「画面高さ − ヘッダー高さ」に合わせる（STORAGE と同じ） */
+      /* ヒーローを「画面高さ − ヘッダー高さ − パンくず高さ」に合わせる（STORAGE と同じ）。
+         パンくずの高さを引く理由は、#lpt-root 直後のスクリプトと同じ */
       function updateFirstFold() {
         var header = headerEl();
         var headerH = 0;
+        var crumb = document.getElementById("breadcrumb");
+        var crumbH = 0;
         var fold;
         var vw;
         var hh;
         var headerVar;
         if (header) headerH = header.offsetHeight;
-        fold = window.innerHeight - headerH;
+        if (crumb) crumbH = crumb.offsetHeight;
+        fold = window.innerHeight - headerH - crumbH;
         if (fold < 360) fold = 360;
         vw = document.documentElement.clientWidth + "px";
         hh = Math.round(fold) + "px";

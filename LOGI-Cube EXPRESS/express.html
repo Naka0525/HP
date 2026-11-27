@@ -602,6 +602,145 @@
     color: var(--lxp-muted);
   }
 
+  /* ---- ヒーロー：パソコン幅での拡大・縮小（Windows と Mac で見え方をそろえる） ----
+     ・以前はヒーローの高さだけが「画面の高さ」に合わせて変わり、中の文字・ボタン・画像は固定の大きさだった。
+       そのため画面の背が低いパソコン（Mac のノート、表示を 125% などに拡大した Windows）ではボタンが下の帯に重なり、
+       背の高い画面では上下の余白が空きすぎて、パソコンごとに見え方が違っていた。
+     ・ヒーローの中身の大きさを、共通の物差し --lxp-u（等倍のとき 1px）の何倍かで指定し直す。
+       物差しは「画面の横幅 ÷ 1440」と「ヒーローの高さ ÷ 基準の高さ」の小さい方で決まるため、
+       画面が小さいほど一枚の絵を縮めるように同じ比率で小さくなる。
+       上限は 1（これまでの大きさ）、下限は 0.75（文字が小さくなりすぎないため）。
+     ・基準の高さ 740px は、ヒーローの中身（文字・画像・下の3項目帯）が等倍のときに上下へ余白を持って収まる高さ
+       （実測で、中身がちょうど収まる高さは約 660px。上下の余白を広げるため約 80px を足した）。
+     ・下限まで縮めても入りきらない小さな画面では、ヒーローを中身の高さまで伸ばし、重なりを起こさない
+       （高さを固定値から「最低の高さ」に変更。タブレット幅の指定と同じ考え方）。
+     ・タブレット・スマホ（1023px 以下）はこれまでどおりにするため、1024px 以上だけに適用する */
+  @media (min-width: 1024px) {
+    body #lxp-root .lxp-hero {
+      --lxp-u: clamp(
+        0.75px,
+        min(var(--lxp-vw) / 1440, var(--lxp-hero-h) / 740),
+        1px
+      );
+      height: auto;
+      min-height: var(--lxp-hero-h);
+    }
+    /* 中身の横幅は縮めない（従来どおり 1160px）。縮めると、左端が下の3項目帯・導入企業ロゴより内側に寄ってそろわなくなるため。
+       右の画像は、下の .lxp-hero__visual の指定で文字と同じ比率に縮め、右端に寄せる */
+    body #lxp-root .lxp-hero__inner {
+      padding: calc(var(--lxp-u) * 40) 0 calc(var(--lxp-u) * 24);
+    }
+    body #lxp-root .lxp-hero__grid {
+      gap: calc(var(--lxp-u) * 48);
+    }
+    /* 左側：ロゴ・ラベル・見出し・説明文・ボタン（数値は上の通常指定と同じ値を物差しの倍数にしたもの） */
+    body #lxp-root .lxp-hero__brand {
+      gap: calc(var(--lxp-u) * 12);
+      margin-bottom: calc(var(--lxp-u) * 22);
+    }
+    body #lxp-root .lxp-hero__brand img {
+      width: calc(var(--lxp-u) * 44);
+      height: calc(var(--lxp-u) * 44);
+      flex-basis: calc(var(--lxp-u) * 44);
+    }
+    body #lxp-root .lxp-hero__brand-name {
+      font-size: calc(var(--lxp-u) * 20);
+    }
+    body #lxp-root .lxp-hero__brand-name span {
+      font-size: calc(var(--lxp-u) * 11.5);
+    }
+    body #lxp-root .lxp-hero__chips {
+      gap: calc(var(--lxp-u) * 8);
+      margin-bottom: calc(var(--lxp-u) * 20);
+    }
+    body #lxp-root .lxp-hero__chips li {
+      padding: calc(var(--lxp-u) * 6) calc(var(--lxp-u) * 14);
+      font-size: calc(var(--lxp-u) * 12.5);
+    }
+    body #lxp-root .lxp-hero__title,
+    body #lxp-root h1.lxp-hero__title.c-pageTitle {
+      font-size: calc(var(--lxp-u) * 17);
+      margin: 0 0 calc(var(--lxp-u) * 14);
+    }
+    body #lxp-root .lxp-hero__title .lxp-hero__title-sub {
+      margin-top: calc(var(--lxp-u) * 10);
+      font-size: calc(var(--lxp-u) * 46);
+    }
+    body #lxp-root .lxp-hero__lead {
+      max-width: calc(var(--lxp-u) * 540);
+      margin-bottom: calc(var(--lxp-u) * 28);
+      font-size: calc(var(--lxp-u) * 15.5);
+    }
+    body #lxp-root .lxp-hero__note {
+      margin-top: calc(var(--lxp-u) * 14);
+      font-size: calc(var(--lxp-u) * 12.5);
+    }
+    /* ボタンはヒーロー内のものだけ縮める（ページ下部のボタンは変えない） */
+    body #lxp-root .lxp-hero .lxp-actions {
+      gap: calc(var(--lxp-u) * 12);
+    }
+    body #lxp-root .lxp-hero .lxp-button {
+      gap: calc(var(--lxp-u) * 8);
+      min-height: calc(var(--lxp-u) * 54);
+      padding: calc(var(--lxp-u) * 12) calc(var(--lxp-u) * 30);
+      font-size: calc(var(--lxp-u) * 16);
+    }
+    /* 右側：画面画像と、周りに浮かぶラベル */
+    /* 右の画像も文字と同じ比率で縮め、列の右端に寄せる（左端は文字、右端は画像で、下の帯と端がそろう）。
+       等倍のときは列の幅いっぱい（約 570px）で従来どおり */
+    body #lxp-root .lxp-hero__visual {
+      justify-self: end;
+      width: calc(var(--lxp-u) * 570);
+      max-width: 100%;
+      padding: calc(var(--lxp-u) * 8) 0 calc(var(--lxp-u) * 8)
+        calc(var(--lxp-u) * 8);
+    }
+    body #lxp-root .lxp-hero .lxp-browser__bar {
+      gap: calc(var(--lxp-u) * 6);
+      height: calc(var(--lxp-u) * 34);
+      padding: 0 calc(var(--lxp-u) * 14);
+    }
+    body #lxp-root .lxp-hero .lxp-browser__bar span {
+      width: calc(var(--lxp-u) * 10);
+      height: calc(var(--lxp-u) * 10);
+    }
+    body #lxp-root .lxp-hero__float {
+      gap: calc(var(--lxp-u) * 7);
+      padding: calc(var(--lxp-u) * 8) calc(var(--lxp-u) * 16);
+      font-size: calc(var(--lxp-u) * 13);
+    }
+    body #lxp-root .lxp-hero__float .lxp-icon {
+      width: calc(var(--lxp-u) * 17);
+      height: calc(var(--lxp-u) * 17);
+    }
+    body #lxp-root .lxp-hero__float--1 {
+      top: calc(var(--lxp-u) * -8);
+      left: calc(var(--lxp-u) * -14);
+    }
+    body #lxp-root .lxp-hero__float--2 {
+      right: calc(var(--lxp-u) * -12);
+    }
+    body #lxp-root .lxp-hero__float--3 {
+      bottom: calc(var(--lxp-u) * -10);
+    }
+    /* 下の3項目帯 */
+    body #lxp-root .lxp-hero__stat {
+      padding: calc(var(--lxp-u) * 20) calc(var(--lxp-u) * 12);
+    }
+    body #lxp-root .lxp-hero__stat-label {
+      font-size: calc(var(--lxp-u) * 12);
+    }
+    body #lxp-root .lxp-hero__stat-value {
+      font-size: calc(var(--lxp-u) * 24);
+    }
+    body #lxp-root .lxp-hero__stat-value em {
+      font-size: calc(var(--lxp-u) * 30);
+    }
+    body #lxp-root .lxp-hero__stat-value small {
+      font-size: calc(var(--lxp-u) * 13);
+    }
+  }
+
   /* ---- 導入企業ロゴ ---- */
   body #lxp-root .lxp-logos {
     position: relative;
